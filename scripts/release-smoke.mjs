@@ -127,7 +127,7 @@ const hello = apiProcess<{ name: string }, { greeting: string; header?: string }
     description: "Packed package route smoke process.",
     tags: ["smoke", "route"],
     owner: "nextsignal",
-    version: "0.1.0-alpha.0"
+    version: "0.1.0-alpha.1"
   },
   auth: () => ok(),
   validate: () => ok(),
