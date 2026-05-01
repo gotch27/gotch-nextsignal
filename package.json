@@ -7,12 +7,12 @@
   "author": "Gorazd Filipovski",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gotch/nextsignal.git"
+    "url": "git+https://github.com/gotch27/gotch-nextsignal.git"
   },
   "bugs": {
-    "url": "https://github.com/gotch/nextsignal/issues"
+    "url": "https://github.com/gotch27/gotch-nextsignal/issues"
   },
-  "homepage": "https://github.com/gotch/nextsignal#readme",
+  "homepage": "https://github.com/gotch27/gotch-nextsignal#readme",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
