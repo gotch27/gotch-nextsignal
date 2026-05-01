@@ -39,28 +39,28 @@ export function list<T>(items: T[]): Result<T[]> {
   return value(items);
 }
 
-export function fail(messageOrError: string | ResultError): Result<void> {
+export function fail<T = never>(messageOrError: string | ResultError): Result<T> {
   return fault("business", messageOrError);
 }
 
-export function validationFail(errors: string | ResultError | ResultError[]): Result<void> {
+export function validationFail<T = never>(errors: string | ResultError | ResultError[]): Result<T> {
   const normalized = Array.isArray(errors) ? errors : [normalizeError(errors)];
   return { ok: false, errors: normalized, meta: { kind: "validation" } };
 }
 
-export function authFail(message = "Authentication required."): Result<void> {
+export function authFail<T = never>(message = "Authentication required."): Result<T> {
   return fault("auth", message);
 }
 
-export function forbidden(message = "Forbidden."): Result<void> {
+export function forbidden<T = never>(message = "Forbidden."): Result<T> {
   return fault("forbidden", message);
 }
 
-export function notFound(message = "Not found."): Result<void> {
+export function notFound<T = never>(message = "Not found."): Result<T> {
   return fault("notFound", message);
 }
 
-export function systemFail(error: unknown): Result<void> {
+export function systemFail<T = never>(error: unknown): Result<T> {
   const message = error instanceof Error ? error.message : "Unexpected system failure.";
   return fault("system", { message, details: error });
 }
@@ -77,7 +77,7 @@ export function isSystemFault(result: Result): boolean {
   return result.meta.kind === "system";
 }
 
-function fault(kind: ResultKind, messageOrError: string | ResultError): Result<void> {
+function fault<T = never>(kind: ResultKind, messageOrError: string | ResultError): Result<T> {
   return { ok: false, errors: [normalizeError(messageOrError)], meta: { kind } };
 }
 
