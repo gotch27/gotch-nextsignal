@@ -1,0 +1,92 @@
+# NextSignal
+
+NextSignal is a Next.js-first backend process framework.
+
+It organizes backend behavior around named processes with explicit lifecycle hooks, result envelopes, mediator chaining, thin Next.js route wrappers, distributed and recurring background flows, and centralized configuration.
+
+## Install
+
+```bash
+pnpm add @gotch/nextsignal
+```
+
+Next.js is an optional peer dependency. Install it in apps that use `@gotch/nextsignal/next`.
+
+## Process
+
+```ts
+import { businessProcess, ok, requireUser, value } from "@gotch/nextsignal";
+
+export const createUser = businessProcess({
+  name: "users.create",
+  metadata: {
+    description: "Creates a user record.",
+    tags: ["users"],
+    owner: "identity",
+    version: "1.0.0"
+  },
+  auth: requireUser(),
+  validate: () => ok(),
+  async handle(ctx, input: { email: string; name: string }) {
+    const user = await ctx.services.users.create(input);
+    return value(user);
+  }
+});
+```
+
+## Validation
+
+```ts
+import { apiProcess, allowAnonymous, validateWith } from "@gotch/nextsignal";
+
+export const registerUser = apiProcess({
+  name: "users.register",
+  auth: allowAnonymous(),
+  validate: validateWith(RegisterUserSchema),
+  handle(ctx, input) {
+    return ctx.mediator.dispatch("users.create", input);
+  }
+});
+```
+
+The schema validation adapter supports common `safeParse`, `parse`, Standard Schema, and custom validator function shapes without making one schema library a framework dependency.
+
+## Next.js Route
+
+```ts
+import { createNextRoute } from "@gotch/nextsignal/next";
+import { app } from "@/nextsignal/app";
+
+export const runtime = "nodejs";
+export const POST = createNextRoute(app, "users.register");
+```
+
+## Background Worker
+
+```ts
+import { createBackgroundHost } from "@gotch/nextsignal/worker";
+import { app } from "./nextsignal/app";
+
+await createBackgroundHost(app).start();
+```
+
+`createWorkerHost(app)` remains available when an app only wants distributed queue consumers.
+
+## Recurring Process
+
+```ts
+import { interval, recurringProcess } from "@gotch/nextsignal";
+
+export const pruneLogs = recurringProcess({
+  name: "maintenance.pruneLogs",
+  schedule: interval({ everyMs: 60_000 }),
+  overlap: "skip",
+  handle(ctx) {
+    return ctx.mediator.dispatch("maintenance.pruneLogsBusiness");
+  }
+});
+```
+
+## Status
+
+This package is pre-1.0 and published as a public alpha.
