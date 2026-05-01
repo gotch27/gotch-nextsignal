@@ -15,6 +15,10 @@
   "homepage": "https://github.com/gotch27/gotch-nextsignal#readme",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "bin": {
+    "nextsignal": "./bin/nextsignal.mjs",
+    "create-nextsignal-app": "./bin/nextsignal.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -34,7 +38,9 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "bin",
     "dist",
+    "templates",
     "README.md",
     "LICENSE",
     "package.json"
@@ -57,6 +63,7 @@
     "check": "tsc -p tsconfig.json --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "prepack": "pnpm build",
+    "smoke:scaffold": "node scripts/scaffold-smoke.mjs",
     "smoke:release": "node scripts/release-smoke.mjs",
     "test": "vitest run"
   },

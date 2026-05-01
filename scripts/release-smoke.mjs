@@ -66,6 +66,15 @@ try {
   run("pnpm", ["install", "--ignore-scripts"], { cwd: consumerDirectory });
   run("pnpm", ["exec", "tsc", "-p", join(consumerDirectory, "tsconfig.json")], { cwd: root });
   run("node", ["runtime-smoke.mjs"], { cwd: consumerDirectory });
+  run("pnpm", ["exec", "nextsignal", "create", "generated-app"], { cwd: consumerDirectory });
+
+  const generatedAppDirectory = join(consumerDirectory, "generated-app");
+  if (!existsSync(join(generatedAppDirectory, "app/api/health/route.ts"))) {
+    throw new Error("Scaffolded app is missing the health route.");
+  }
+  if (!existsSync(join(generatedAppDirectory, ".gitignore"))) {
+    throw new Error("Scaffolded app is missing .gitignore.");
+  }
 
   console.log("Release smoke test passed.");
 } catch (error) {

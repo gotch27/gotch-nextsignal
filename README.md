@@ -12,6 +12,16 @@ pnpm add @gotch/nextsignal
 
 Next.js is an optional peer dependency. Install it in apps that use `@gotch/nextsignal/next`.
 
+## Scaffold
+
+After installing the package globally or running it with your package manager, you can scaffold a small Next.js starter:
+
+```bash
+pnpm dlx @gotch/nextsignal create my-app
+```
+
+The starter includes a health route, process folders, app-owned services, adapter guidance, config examples, a worker entry, and `AGENTS.md` conventions.
+
 ## Process
 
 ```ts

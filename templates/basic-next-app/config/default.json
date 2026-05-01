@@ -1,0 +1,12 @@
+{
+  "app": {
+    "name": "__NEXTSIGNAL_APP_NAME__",
+    "environment": "development"
+  },
+  "logging": {
+    "level": "info"
+  },
+  "worker": {
+    "enabled": false
+  }
+}
