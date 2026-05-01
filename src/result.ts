@@ -65,6 +65,15 @@ export function systemFail<T = never>(error: unknown): Result<T> {
   return fault("system", { message, details: error });
 }
 
+export function forwardFault<T = never>(result: Result<unknown>): Result<T> {
+  if (!result.ok) return result as Result<T>;
+
+  return fault("system", {
+    message: "Cannot forward a successful result as a fault.",
+    details: result
+  });
+}
+
 export function isOk<T>(result: Result<T>): result is Result<T> & { ok: true } {
   return result.ok;
 }

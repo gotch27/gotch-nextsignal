@@ -1,4 +1,4 @@
-import { allowAnonymous, apiProcess, systemFail, validateWith, value } from "@gotch/nextsignal";
+import { allowAnonymous, apiProcess, forwardFault, systemFail, validateWith, value } from "@gotch/nextsignal";
 import type { AppServices, HealthSnapshot } from "@/nextsignal/services";
 import { healthInputSchema, type HealthInput } from "@/nextsignal/schemas";
 
@@ -23,7 +23,7 @@ export const healthApi = apiProcess<HealthInput, HealthOutput, AppServices>({
       appName
     });
 
-    if (!health.ok) return health;
+    if (!health.ok) return forwardFault(health);
     if (!health.data) return systemFail(new Error("Health business process returned no data."));
 
     await ctx.logger.info({

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   authFail,
   fail,
+  forwardFault,
   forbidden,
   isFault,
   isOk,
@@ -67,5 +68,11 @@ describe("result helpers", () => {
     expect(isOk(value(1))).toBe(true);
     expect(isFault(fail("Nope."))).toBe(true);
   });
-});
 
+  it("forwards fault results across result data types", () => {
+    const source = validationFail<{ email: string }>("Invalid email.");
+    const forwarded = forwardFault<{ id: string }>(source);
+
+    expect(forwarded).toEqual(source);
+  });
+});
