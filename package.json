@@ -13,6 +13,9 @@
     "url": "https://github.com/gotch27/gotch-nextsignal/issues"
   },
   "homepage": "https://github.com/gotch27/gotch-nextsignal#readme",
+  "directories": {
+    "doc": "docs"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "bin": {
