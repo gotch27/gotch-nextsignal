@@ -50,7 +50,7 @@ Background work should run in a separate Node runtime from the Next.js request s
 Common commands:
 
 ```bash
-pnpm worker
+npm run worker
 ```
 
 or in production:

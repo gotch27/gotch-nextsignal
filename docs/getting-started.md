@@ -3,24 +3,12 @@
 ## Install
 
 ```bash
-pnpm add @gotch/nextsignal
-```
-
-For npm:
-
-```bash
 npm install @gotch/nextsignal
 ```
 
 Next.js is an optional peer dependency. Install it in applications that use `@gotch/nextsignal/next`.
 
 ## Create An App With The Scaffold
-
-```bash
-pnpm dlx @gotch/nextsignal create my-app
-```
-
-For npm:
 
 ```bash
 npm exec --package=@gotch/nextsignal@alpha -- nextsignal create my-app
@@ -30,8 +18,8 @@ Then:
 
 ```bash
 cd my-app
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
 The scaffold gives you a runnable Next.js app with a health API process, a business process, adapter files, configuration examples, a service boundary, a worker entry, and `AGENTS.md` conventions.

@@ -14,7 +14,7 @@ try {
   mkdirSync(packDirectory, { recursive: true });
   mkdirSync(consumerDirectory, { recursive: true });
 
-  run("pnpm", ["pack", "--pack-destination", packDirectory], { cwd: root });
+  run("npm", ["pack", "--pack-destination", packDirectory], { cwd: root });
 
   const tarball = readdirSync(packDirectory)
     .filter((file) => file.endsWith(".tgz"))
@@ -22,7 +22,7 @@ try {
     .at(0);
 
   if (!tarball || !existsSync(tarball)) {
-    throw new Error("pnpm pack did not produce a package tarball.");
+    throw new Error("npm pack did not produce a package tarball.");
   }
 
   writeFileSync(
@@ -63,10 +63,10 @@ try {
   writeFileSync(join(consumerDirectory, "type-smoke.ts"), typeSmokeSource());
   writeFileSync(join(consumerDirectory, "runtime-smoke.mjs"), runtimeSmokeSource());
 
-  run("pnpm", ["install", "--ignore-scripts"], { cwd: consumerDirectory });
-  run("pnpm", ["exec", "tsc", "-p", join(consumerDirectory, "tsconfig.json")], { cwd: root });
+  run("npm", ["install", "--ignore-scripts"], { cwd: consumerDirectory });
+  run("npm", ["exec", "--", "tsc", "-p", join(consumerDirectory, "tsconfig.json")], { cwd: root });
   run("node", ["runtime-smoke.mjs"], { cwd: consumerDirectory });
-  run("pnpm", ["exec", "nextsignal", "create", "generated-app"], { cwd: consumerDirectory });
+  run("npm", ["exec", "--", "nextsignal", "create", "generated-app"], { cwd: consumerDirectory });
 
   const generatedAppDirectory = join(consumerDirectory, "generated-app");
   if (!existsSync(join(generatedAppDirectory, "app/api/health/route.ts"))) {

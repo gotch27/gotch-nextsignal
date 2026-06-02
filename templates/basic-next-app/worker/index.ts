@@ -5,7 +5,7 @@ import { app } from "@/nextsignal/app";
 //
 // It can run distributed queue workers and recurring process schedulers through
 // the same host. This starter has no queue/scheduler adapter configured yet,
-// so `pnpm worker` is mostly here as the place to grow from.
+// so `npm run worker` is mostly here as the place to grow from.
 const host = createBackgroundHost(app);
 
 await host.start();

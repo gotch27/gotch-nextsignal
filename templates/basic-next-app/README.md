@@ -5,8 +5,8 @@ Generated with the NextSignal basic Next.js scaffold.
 ## Start
 
 ```bash
-pnpm install
-pnpm dev
+npm install
+npm run dev
 ```
 
 Open `http://localhost:3000`.
@@ -16,7 +16,7 @@ Open `http://localhost:3000`.
 This starter does not configure a real queue or recurring scheduler yet, but the worker entry is present so you know where production background runtime code belongs.
 
 ```bash
-pnpm worker
+npm run worker
 ```
 
 ## Shape

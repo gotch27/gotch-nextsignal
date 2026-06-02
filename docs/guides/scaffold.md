@@ -5,12 +5,6 @@ The scaffold creates a small Next.js app that demonstrates the framework layout 
 ## Command
 
 ```bash
-pnpm dlx @gotch/nextsignal create my-app
-```
-
-With npm:
-
-```bash
 npm exec --package=@gotch/nextsignal@alpha -- nextsignal create my-app
 ```
 

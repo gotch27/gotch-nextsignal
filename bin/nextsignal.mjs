@@ -44,11 +44,11 @@ console.log(`Created NextSignal app at ${targetDirectory}`);
 console.log("");
 console.log("Next steps:");
 console.log(`  cd ${targetArg}`);
-console.log("  pnpm install");
-console.log("  pnpm dev");
+console.log("  npm install");
+console.log("  npm run dev");
 console.log("");
 console.log("Optional worker:");
-console.log("  pnpm worker");
+console.log("  npm run worker");
 
 function copyTemplate(source, destination, replacements) {
   for (const entry of readdirSync(source)) {

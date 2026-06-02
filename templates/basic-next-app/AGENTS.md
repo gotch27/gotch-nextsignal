@@ -4,12 +4,12 @@ This is a Next.js app built with `@gotch/nextsignal`. Backend behavior is modele
 
 ## Commands
 
-- Install dependencies: `pnpm install`
-- Start the Next.js dev server: `pnpm dev`
-- Type-check the app: `pnpm check`
-- Build for production: `pnpm build`
-- Start the production Next.js server after build: `pnpm start`
-- Start the background worker host: `pnpm worker`
+- Install dependencies: `npm install`
+- Start the Next.js dev server: `npm run dev`
+- Type-check the app: `npm run check`
+- Build for production: `npm run build`
+- Start the production Next.js server after build: `npm run start`
+- Start the background worker host: `npm run worker`
 
 There is no test script in this starter yet. If you add tests, add the script to `package.json` and document the command here.
 
@@ -185,7 +185,7 @@ Use distributed processes for queue-backed work and recurring processes for sche
 Run background work in the separate worker runtime:
 
 ```bash
-pnpm worker
+npm run worker
 ```
 
 Do not run durable queue consumers or schedulers inside route handlers. The background host in `worker/index.ts` is the place to grow production worker behavior.
@@ -197,8 +197,8 @@ Do not run durable queue consumers or schedulers inside route handlers. The back
 - Keep process files focused on lifecycle and flow.
 - Keep services boring and provider-oriented.
 - Keep adapters provider-specific and infrastructure-oriented.
-- After changing imports, process types, config, or adapters, run `pnpm check`.
-- After larger changes, run `pnpm build`.
+- After changing imports, process types, config, or adapters, run `npm run check`.
+- After larger changes, run `npm run build`.
 
 ## Framework Docs
 

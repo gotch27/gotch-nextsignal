@@ -65,7 +65,7 @@
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
     "build": "tsc -p tsconfig.build.json",
-    "prepack": "pnpm build",
+    "prepack": "npm run build",
     "smoke:scaffold": "node scripts/scaffold-smoke.mjs",
     "smoke:release": "node scripts/release-smoke.mjs",
     "test": "vitest run"
@@ -87,5 +87,5 @@
       "optional": true
     }
   },
-  "packageManager": "pnpm@10.0.0"
+  "packageManager": "npm@11.3.0"
 }
