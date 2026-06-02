@@ -75,7 +75,7 @@ function copyTemplate(source, destination, replacements) {
 }
 
 function isTextFile(file) {
-  return /\.(?:css|json|md|mjs|ts|tsx|txt|example)$/.test(file) || file.endsWith(".gitignore");
+  return /\.(?:css|env|example|json|local|md|mjs|ts|tsx|txt)$/.test(file) || file.endsWith(".gitignore");
 }
 
 function sanitizePackageName(value) {

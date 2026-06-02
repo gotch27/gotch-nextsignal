@@ -27,13 +27,16 @@ There is no test script in this starter yet. If you add tests, add the script to
 - `nextsignal/adapters/` connects auth, logging, validation, queue, and scheduler infrastructure.
 - `worker/index.ts` starts the separate Node background host.
 - `config/default.json` contains committed default configuration.
-- `config/.env.*.example` documents environment variable names.
+- `.env.local` contains local development overrides.
+- `.env.production.local.example` documents production-style overrides for local simulation.
 
 ## Configuration Rules
 
 Configuration is loaded through `nextsignal/config.ts`:
 
 ```ts
+loadEnvConfig(process.cwd());
+
 export const config = createConfig({
   providers: [
     jsonConfigProvider("config/default.json"),
@@ -45,12 +48,15 @@ export const config = createConfig({
 When adding config:
 
 - Add safe defaults to `config/default.json`.
-- Add local/deployment examples to `config/.env.development.example` or `config/.env.production.example`.
+- Add local development values to root `.env.local`.
+- Add production-style examples to root `.env.production.local.example`.
 - Use the `NEXTSIGNAL_` prefix for environment values.
 - Use double underscores for nested config paths. Example: `NEXTSIGNAL_LOGGING__LEVEL=debug` maps to `logging.level`.
 - Read config in processes and services through `ctx.config.get("path", fallback)` or `ctx.config.require("path")`.
-- Do not assume arbitrary environment variables are automatically loaded by NextSignal.
+- Keep `loadEnvConfig(process.cwd())` in `nextsignal/config.ts` so workers and scripts load the same root env files as Next.js.
 - Do not scatter `process.env` reads through process files. Keep config provider wiring centralized in `nextsignal/config.ts`.
+- Do not put `.env` files inside `config/`; Next.js only loads env files from the project root.
+- Do not use `.env.prod`; Next.js recognizes `.env.production` and `.env.production.local`.
 
 ## Process Rules
 

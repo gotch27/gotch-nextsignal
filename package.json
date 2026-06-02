@@ -1,6 +1,6 @@
 {
   "name": "@gotch/nextsignal",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "Next.js-first backend process framework with lifecycle hooks, result envelopes, mediator chaining, route wrappers, background workflows, and configuration.",
   "type": "module",
   "license": "MIT",

@@ -16,9 +16,23 @@ try {
   assert(existsSync(join(appDirectory, "nextsignal/app.ts")), "composition root should exist");
   assert(existsSync(join(appDirectory, "worker/index.ts")), "worker should exist");
   assert(existsSync(join(appDirectory, ".gitignore")), ".gitignore should exist");
+  assert(existsSync(join(appDirectory, ".env.local")), "root .env.local should exist");
+  assert(
+    existsSync(join(appDirectory, ".env.production.local.example")),
+    "root .env.production.local.example should exist"
+  );
+  assert(
+    !existsSync(join(appDirectory, "config/.env.development.example")),
+    "config/.env.development.example should not exist"
+  );
+  assert(
+    !existsSync(join(appDirectory, "config/.env.production.example")),
+    "config/.env.production.example should not exist"
+  );
 
   const packageJson = JSON.parse(readFileSync(join(appDirectory, "package.json"), "utf8"));
   assert(packageJson.dependencies["@gotch/nextsignal"] === "alpha", "template should install alpha package");
+  assert(packageJson.dependencies["@next/env"], "template should include @next/env");
   assert(packageJson.scripts.worker === "tsx worker/index.ts", "template should include worker script");
 
   console.log("Scaffold smoke test passed.");

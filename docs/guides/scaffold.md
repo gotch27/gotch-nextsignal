@@ -20,8 +20,9 @@ app/
 
 config/
   default.json
-  .env.development.example
-  .env.production.example
+
+.env.local
+.env.production.local.example
 
 nextsignal/
   adapters/
