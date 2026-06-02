@@ -37,27 +37,14 @@ Your app owns:
 
 NextSignal should sit above those choices and coordinate them through adapters and services.
 
-## Design Goal
+## Application Shape
 
-The goal is not to copy a C# framework one-to-one.
+NextSignal applications usually contain:
 
-The goal is to preserve the parts that are valuable in TypeScript and Next.js:
-
-- clear process lifecycle
-- predictable result contracts
-- mediator-style orchestration
-- route wrappers that stay thin
-- background workflows that can use real infrastructure
-- helpers for validation, auth, logging, configuration, and scheduling
-
-## Package Shape
-
-The npm package includes:
-
-- framework runtime exports
-- Next.js route helper exports
-- worker host exports
-- scaffold CLI
-- starter template
-
-The full documentation lives in the repository under `docs/`, not inside the npm package tarball.
+- a composition root created with `createNextSignalApp`
+- API processes exposed by thin Next.js route handlers
+- business processes for reusable application behavior
+- optional distributed processes for queue-backed work
+- optional recurring processes for scheduled work
+- app-owned services for data and provider access
+- app-owned adapters for auth, logging, validation, queues, and schedulers

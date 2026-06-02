@@ -28,17 +28,17 @@ Full documentation lives in the repository and is not shipped inside the npm pac
 
 - [Documentation Index](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/README.md)
 - [Getting Started](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/getting-started.md)
-- [Scaffold](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/scaffold.md)
-- [Process Lifecycle](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/process-lifecycle.md)
-- [Result Envelopes](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/result-envelopes.md)
-- [Mediator Chaining](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/mediator-chaining.md)
-- [Next.js Routes](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/next-routes.md)
-- [Configuration](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/configuration.md)
-- [Adapters](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/adapters.md)
-- [Background Workflows](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/background-workflows.md)
-- [Recurring Processes](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/recurring-processes.md)
-- [Durability Philosophy](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/durability.md)
-- [Conventions](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/conventions.md)
+- [Scaffold](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/guides/scaffold.md)
+- [Process Lifecycle](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/process-lifecycle.md)
+- [Result Envelopes](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/result-envelopes.md)
+- [Mediator Chaining](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/mediator-chaining.md)
+- [Next.js Routes](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/runtime/next-routes.md)
+- [Configuration](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/configuration.md)
+- [Adapters](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/infrastructure/adapters.md)
+- [Background Workflows](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/runtime/background-workflows.md)
+- [Recurring Processes](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/runtime/recurring-processes.md)
+- [Durability And Background Reliability](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/infrastructure/durability.md)
+- [Conventions](https://github.com/gotch27/gotch-nextsignal/blob/main/docs/guides/conventions.md)
 
 ## Process
 

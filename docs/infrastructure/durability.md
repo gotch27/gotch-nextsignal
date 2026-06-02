@@ -1,4 +1,4 @@
-# Durability Philosophy
+# Durability And Background Reliability
 
 NextSignal keeps durable infrastructure behavior in adapters and app code, not in framework core.
 

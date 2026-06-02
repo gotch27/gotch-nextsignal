@@ -1,65 +1,218 @@
-# NextSignal Conventions
+# NextSignal App Agent Guide
 
-## Process Shape
+This is a Next.js app built with `@gotch/nextsignal`. Backend behavior is modeled as named processes with explicit lifecycle hooks, result envelopes, app-owned services, and infrastructure adapters.
 
-Every API, business, and distributed process should explicitly define `auth`, `validate`, and `handle`. If a hook has nothing to do, return `ok()`.
+## Commands
+
+- Install dependencies: `pnpm install`
+- Start the Next.js dev server: `pnpm dev`
+- Type-check the app: `pnpm check`
+- Build for production: `pnpm build`
+- Start the production Next.js server after build: `pnpm start`
+- Start the background worker host: `pnpm worker`
+
+There is no test script in this starter yet. If you add tests, add the script to `package.json` and document the command here.
+
+## Project Map
+
+- `app/api/**/route.ts` contains thin Next.js route handlers.
+- `nextsignal/app.ts` is the composition root created with `createNextSignalApp`.
+- `nextsignal/config.ts` is the only place that wires configuration providers.
+- `nextsignal/schemas.ts` contains shared validation schemas.
+- `nextsignal/processes/api/` contains route-facing API processes.
+- `nextsignal/processes/business/` contains reusable business processes.
+- `nextsignal/processes/distributed/` should be added when queue-backed work is needed.
+- `nextsignal/processes/recurring/` should be added when scheduled work is needed.
+- `nextsignal/services/` is the app-owned data and provider boundary.
+- `nextsignal/adapters/` connects auth, logging, validation, queue, and scheduler infrastructure.
+- `worker/index.ts` starts the separate Node background host.
+- `config/default.json` contains committed default configuration.
+- `config/.env.*.example` documents environment variable names.
+
+## Configuration Rules
+
+Configuration is loaded through `nextsignal/config.ts`:
 
 ```ts
-export const processName = businessProcess({
-  name: "resource.action",
+export const config = createConfig({
+  providers: [
+    jsonConfigProvider("config/default.json"),
+    envConfigProvider({ prefix: "NEXTSIGNAL_" })
+  ]
+});
+```
+
+When adding config:
+
+- Add safe defaults to `config/default.json`.
+- Add local/deployment examples to `config/.env.development.example` or `config/.env.production.example`.
+- Use the `NEXTSIGNAL_` prefix for environment values.
+- Use double underscores for nested config paths. Example: `NEXTSIGNAL_LOGGING__LEVEL=debug` maps to `logging.level`.
+- Read config in processes and services through `ctx.config.get("path", fallback)` or `ctx.config.require("path")`.
+- Do not assume arbitrary environment variables are automatically loaded by NextSignal.
+- Do not scatter `process.env` reads through process files. Keep config provider wiring centralized in `nextsignal/config.ts`.
+
+## Process Rules
+
+API, business, and distributed processes should explicitly define:
+
+- `auth`
+- `validate`
+- `handle`
+
+If a hook has nothing to do, return `ok()`.
+
+```ts
+export const createThing = businessProcess({
+  name: "things.createBusiness",
   auth: () => ok(),
   validate: () => ok(),
   async handle(ctx, input) {
-    return value(await ctx.services.resource.action(input));
+    return value(await ctx.services.things.create(input));
   }
 });
 ```
 
-Recurring processes are different: they are triggered by the scheduler, so they define `schedule`, optional `shouldRun`, and `handle`.
+Recurring processes are different because they are triggered by the scheduler. They define `schedule`, optional `overlap`, optional `shouldRun`, and `handle`.
 
-## Process Folders
+Use stable process names in the form `resource.action` or `resource.actionKind`, such as `users.register`, `users.createBusiness`, or `maintenance.pruneLogs`.
 
-- `nextsignal/processes/api` owns route-facing processes.
-- `nextsignal/processes/business` owns reusable business processes.
-- Add `nextsignal/processes/distributed` when you introduce a queue.
-- Add `nextsignal/processes/recurring` when you introduce scheduled work.
+## Route Rules
 
-Keep route handlers thin. Routes should call `createNextRoute(app, "process.name")`.
-
-## Handle Function Size
-
-Inline `handle` is fine for small flows. If it grows past roughly 10 lines, extract it below the process definition:
+Keep route handlers thin. A route should usually only import the app, set `runtime`, and export a handler from `createNextRoute`.
 
 ```ts
-export const createThing = apiProcess({
+import { createNextRoute } from "@gotch/nextsignal/next";
+import { app } from "@/nextsignal/app";
+
+export const runtime = "nodejs";
+export const POST = createNextRoute(app, "things.create");
+```
+
+Do not put business logic, validation logic, database calls, or auth provider calls in route files.
+
+## API Process Pattern
+
+API processes are request-facing. They own request authorization, input validation, and orchestration.
+
+```ts
+export const createThingApi = apiProcess<CreateThingInput, CreateThingOutput, AppServices>({
   name: "things.create",
   auth: requireUser(),
   validate: validateWith(createThingSchema),
-  handle: createThingHandle
-});
+  async handle(ctx, input) {
+    const created = await ctx.mediator.dispatch<CreateThingInput, Thing>("things.createBusiness", input);
+    if (!created.ok) return forwardFault(created);
+    if (!created.data) return systemFail(new Error("Business process returned no data."));
 
-async function createThingHandle(ctx: AppContext, input: CreateThingInput) {
-  // Chaining and orchestration live here.
-}
+    return value({ thing: created.data });
+  }
+});
 ```
 
-## Services
+## Business Process Pattern
 
-Services are the app-owned data and integration boundary. NextSignal should not know which database, ORM, auth provider, queue, or email provider you use.
+Business processes are reusable application operations. API, distributed, recurring, and test code can dispatch them through the mediator.
 
-## Adapters
+```ts
+export const createThingBusiness = businessProcess<CreateThingInput, Thing, AppServices>({
+  name: "things.createBusiness",
+  auth: () => ok(),
+  validate: validateWith(createThingSchema),
+  async handle(ctx, input) {
+    return value(await ctx.services.things.create(input));
+  }
+});
+```
+
+Extract `handle` to a named function when it grows past roughly 10 lines.
+
+## Services Rules
+
+Services are the app-owned data and integration layer. Put database repositories, ORM clients, provider SDK calls, mailers, storage clients, and external API clients in `nextsignal/services`.
+
+Processes should call services through `ctx.services`.
+
+Do not import database clients, provider SDKs, queues, or mailers directly into process files unless the app has intentionally made that service the boundary.
+
+## Adapter Rules
 
 Adapters own infrastructure behavior:
 
-- queue retries, locks, polling, and dead letters
-- scheduler timing, locking, and missed-run behavior
 - auth provider lookup
 - logger sinks and formatting
+- schema validation integration
+- queue enqueueing, retries, locks, polling, and dead letters
+- scheduler timing, missed-run behavior, and distributed locking
 
-Processes own lifecycle, results, orchestration, and idempotent business intent.
+Processes own lifecycle, result envelopes, mediator orchestration, and business intent.
 
-## Results
+## Result Rules
 
-Return `value(data)` for success and framework fault helpers for failures. Avoid throwing for expected business, validation, auth, or forbidden outcomes. Throw only for unexpected system failures.
+Return result envelopes from processes:
 
-When forwarding a failed mediator result from one process to another, use `forwardFault(result)` so the fault envelope keeps its original metadata while matching the current process output type.
+- `value(data)` for success with data
+- `ok()` for success without data
+- `validationFail(...)` for expected validation failures
+- `authFail(...)` for unauthenticated callers
+- `forbidden(...)` for unauthorized callers
+- `notFound(...)` for missing resources
+- `fail(...)` for expected business failures
+- `systemFail(error)` for unexpected system failures
+
+Avoid throwing for expected business, validation, auth, forbidden, or not-found outcomes. Throw only for unexpected system failures, or convert them to `systemFail(error)`.
+
+When forwarding a failed mediator result from one process to another, use:
+
+```ts
+if (!result.ok) return forwardFault(result);
+```
+
+This preserves the original fault metadata while matching the current process output type.
+
+## Validation Rules
+
+The starter uses Zod in `nextsignal/schemas.ts`, but NextSignal only depends on the validation adapter contract.
+
+Use `validateWith(schema)` in process definitions. Keep input schemas focused on process input: body fields, query values, route params, and command payloads.
+
+Do not validate auth headers as process input. Auth adapters should read request headers through `ctx.request`.
+
+## Background Work Rules
+
+Use distributed processes for queue-backed work and recurring processes for scheduled work.
+
+Run background work in the separate worker runtime:
+
+```bash
+pnpm worker
+```
+
+Do not run durable queue consumers or schedulers inside route handlers. The background host in `worker/index.ts` is the place to grow production worker behavior.
+
+## Import And Style Rules
+
+- Use the `@/` alias for app imports.
+- Keep TypeScript strict-friendly and avoid `any` unless the boundary truly requires it.
+- Keep process files focused on lifecycle and flow.
+- Keep services boring and provider-oriented.
+- Keep adapters provider-specific and infrastructure-oriented.
+- After changing imports, process types, config, or adapters, run `pnpm check`.
+- After larger changes, run `pnpm build`.
+
+## Framework Docs
+
+Use these docs for deeper framework details:
+
+- Process lifecycle: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/process-lifecycle.md
+- Result envelopes: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/result-envelopes.md
+- Mediator chaining: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/mediator-chaining.md
+- Services: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/services.md
+- Configuration: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/concepts/configuration.md
+- Next.js routes: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/runtime/next-routes.md
+- Auth: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/runtime/auth.md
+- Validation: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/runtime/validation.md
+- Background workflows: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/runtime/background-workflows.md
+- Recurring processes: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/runtime/recurring-processes.md
+- Adapters: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/infrastructure/adapters.md
+- Conventions: https://github.com/gotch27/gotch-nextsignal/blob/main/docs/guides/conventions.md
