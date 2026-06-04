@@ -1,5 +1,7 @@
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 import { createConfig, envConfigProvider, jsonConfigProvider } from "@gotch/nextsignal";
+
+const { loadEnvConfig } = nextEnv;
 
 // Load root .env files for runtimes that do not run inside Next.js, such as
 // `npm run worker`, ORM config files, and one-off scripts.

@@ -11,8 +11,10 @@ npm install @next/env
 ```
 
 ```ts
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
 import { createConfig, envConfigProvider, jsonConfigProvider } from "@gotch/nextsignal";
+
+const { loadEnvConfig } = nextEnv;
 
 loadEnvConfig(process.cwd());
 
@@ -106,7 +108,9 @@ loadEnvConfig(process.cwd());
 For external tools such as Drizzle config files, load env files at the top of the tool config:
 
 ```ts
-import { loadEnvConfig } from "@next/env";
+import nextEnv from "@next/env";
+
+const { loadEnvConfig } = nextEnv;
 
 loadEnvConfig(process.cwd());
 ```
