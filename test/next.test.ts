@@ -194,6 +194,35 @@ describe("createNextRoute", () => {
     expect(body.data).toEqual({ body: "raw-payload" });
   });
 
+  it("returns a validation response when request JSON cannot be parsed", async () => {
+    const process = apiProcess({
+      name: "webhooks.invalidJson",
+      auth: () => ok(),
+      validate: () => ok(),
+      handle() {
+        return ok();
+      }
+    });
+
+    const app = createNextSignalApp({ processes: [process], services: {} });
+    const route = createNextRoute(app, "webhooks.invalidJson");
+    const response = await route(
+      new Request("https://example.com/api/webhooks", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: "{"
+      })
+    );
+    const body = await response.json();
+
+    expect(response.status).toBe(400);
+    expect(body).toMatchObject({
+      ok: false,
+      errors: [{ message: "Request body could not be parsed." }],
+      meta: { kind: "validation" }
+    });
+  });
+
   it.each([
     ["success", ok(), 200],
     ["validation", validationFail("Invalid."), 400],

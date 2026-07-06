@@ -91,6 +91,11 @@ export function createNextSignalApp<TServices = unknown>(
       await app.init();
       const process = app.processes.get(processName);
       if (!process) return systemFail(new Error(`Process not registered: ${processName}`)) as Result<any>;
+      if (process.kind === "recurring") {
+        return systemFail(
+          new Error(`Recurring process cannot be dispatched directly: ${processName}. Use runScheduledProcess instead.`)
+        ) as Result<any>;
+      }
 
       const correlationId = dispatchOptions.correlationId ?? crypto.randomUUID();
       const executionStack = [...(dispatchOptions.executionStack ?? []), process.name];
@@ -105,6 +110,9 @@ export function createNextSignalApp<TServices = unknown>(
     },
     async runWorkerMessage(message) {
       await app.init();
+
+      const messageFault = validateWorkerMessage(message);
+      if (messageFault) return messageFault;
 
       const process = app.processes.get(message.process);
       if (!process) return systemFail(new Error(`Process not registered: ${message.process}`));
@@ -149,4 +157,28 @@ export function createNextSignalApp<TServices = unknown>(
 
   validateApp(app);
   return app;
+}
+
+function validateWorkerMessage(message: QueueMessage): Result | undefined {
+  if (!isObject(message)) return systemFail(new Error("Worker message must be an object."));
+  if (typeof message.process !== "string" || message.process.length === 0) {
+    return systemFail(new Error("Worker message is missing a process name."));
+  }
+  if (!isObject(message.metadata)) {
+    return systemFail(new Error(`Worker message for "${message.process}" is missing metadata.`));
+  }
+  if (typeof message.metadata.correlationId !== "string" || message.metadata.correlationId.length === 0) {
+    return systemFail(new Error(`Worker message for "${message.process}" is missing metadata.correlationId.`));
+  }
+  if (
+    message.metadata.executionStack !== undefined &&
+    (!Array.isArray(message.metadata.executionStack) ||
+      message.metadata.executionStack.some((entry) => typeof entry !== "string"))
+  ) {
+    return systemFail(new Error(`Worker message for "${message.process}" has an invalid execution stack.`));
+  }
+}
+
+function isObject(value: unknown): value is Record<PropertyKey, unknown> {
+  return !!value && typeof value === "object";
 }

@@ -64,11 +64,13 @@
   },
   "scripts": {
     "check": "tsc -p tsconfig.json --noEmit",
+    "check:test": "tsc -p tsconfig.test.json --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "prepack": "npm run build",
     "smoke:scaffold": "node scripts/scaffold-smoke.mjs",
     "smoke:release": "node scripts/release-smoke.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verify": "npm run check && npm run check:test && npm test && npm run build && npm run smoke:scaffold"
   },
   "publishConfig": {
     "access": "public",
