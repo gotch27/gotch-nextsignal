@@ -1,10 +1,12 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const tempRoot = mkdtempSync(join(tmpdir(), "nextsignal-scaffold-smoke-"));
 const appDirectory = join(tempRoot, "demo-app");
+const dotAppDirectory = join(tempRoot, "dot-app");
+const rootPackageJson = JSON.parse(readFileSync("package.json", "utf8"));
 
 try {
   execFileSync("node", ["bin/nextsignal.mjs", "create", appDirectory], {
@@ -31,9 +33,24 @@ try {
   );
 
   const packageJson = JSON.parse(readFileSync(join(appDirectory, "package.json"), "utf8"));
-  assert(packageJson.dependencies["@gotch/nextsignal"] === "alpha", "template should install alpha package");
+  assert(
+    packageJson.dependencies["@gotch/nextsignal"] === rootPackageJson.version,
+    "template should install the current package version"
+  );
   assert(packageJson.dependencies["@next/env"], "template should include @next/env");
   assert(packageJson.scripts.worker === "tsx worker/index.ts", "template should include worker script");
+
+  const agentsGuide = readFileSync(join(appDirectory, "AGENTS.md"), "utf8");
+  assert(agentsGuide.split("\n").length < 100, "generated AGENTS.md should stay compact");
+
+  mkdirSync(dotAppDirectory);
+  execFileSync("node", [join(process.cwd(), "bin/nextsignal.mjs"), "create", "."], {
+    cwd: dotAppDirectory,
+    stdio: "inherit"
+  });
+
+  const dotPackageJson = JSON.parse(readFileSync(join(dotAppDirectory, "package.json"), "utf8"));
+  assert(dotPackageJson.name === "dot-app", "scaffold into . should use the directory name");
 
   console.log("Scaffold smoke test passed.");
 } finally {

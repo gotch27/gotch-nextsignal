@@ -76,6 +76,25 @@ describe("process runtime", () => {
     ).toThrow('Process "users.incomplete" is missing auth.');
   });
 
+  it("rejects unknown process kinds at app creation", () => {
+    const process = {
+      name: "users.typo",
+      kind: "buisness",
+      auth: () => ok(),
+      validate: () => ok(),
+      handle() {
+        return ok();
+      }
+    } as any;
+
+    expect(() =>
+      createNextSignalApp({
+        processes: [process],
+        services: {}
+      })
+    ).toThrow('Process "users.typo" has an unknown kind: buisness.');
+  });
+
   it("runs auth, validate, and handle in order", async () => {
     const calls: string[] = [];
 

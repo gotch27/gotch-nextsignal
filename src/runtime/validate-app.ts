@@ -17,6 +17,10 @@ export function validateApp(app: NextSignalApp<any>) {
 }
 
 function validateProcessLifecycle(process: AnyProcessDefinition) {
+  if (!isKnownProcessKind(process.kind)) {
+    throw new Error(`Process "${process.name}" has an unknown kind: ${String(process.kind)}.`);
+  }
+
   if (process.kind === "recurring") {
     if (!process.schedule) throw new Error(`Recurring process "${process.name}" is missing a schedule.`);
     if (process.schedule.type === "interval" && process.schedule.everyMs <= 0) {
@@ -46,4 +50,8 @@ function validateProcessLifecycle(process: AnyProcessDefinition) {
       throw new Error(`Distributed process "${process.name}" is missing work.`);
     }
   }
+}
+
+function isKnownProcessKind(kind: unknown) {
+  return kind === "api" || kind === "business" || kind === "distributed" || kind === "recurring";
 }

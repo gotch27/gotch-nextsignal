@@ -26,29 +26,38 @@ export type CreateConfigOptions = {
 
 export function createConfig(options: CreateConfigOptions = {}): Config {
   let loaded = false;
+  let loadPromise: Promise<void> | undefined;
   let data: Record<string, unknown> = {};
 
   async function load() {
     if (loaded) return;
+    if (loadPromise) return loadPromise;
 
-    let merged: Record<string, unknown> = {};
-    for (const provider of options.providers ?? []) {
-      const providerData = await provider.load();
-      merged = deepMerge(merged, providerData);
-    }
-
-    if (options.schema?.safeParse) {
-      const result = options.schema.safeParse(merged);
-      if (result.success === false) {
-        throw new Error(`Invalid NextSignal configuration: ${String(result.error)}`);
+    loadPromise = (async () => {
+      let merged: Record<string, unknown> = {};
+      for (const provider of options.providers ?? []) {
+        const providerData = await provider.load();
+        merged = deepMerge(merged, providerData);
       }
-      merged = result.data as Record<string, unknown>;
-    } else if (options.schema?.parse) {
-      merged = options.schema.parse(merged) as Record<string, unknown>;
-    }
 
-    data = merged;
-    loaded = true;
+      if (options.schema?.safeParse) {
+        const result = options.schema.safeParse(merged);
+        if (result.success === false) {
+          throw new Error(`Invalid NextSignal configuration: ${String(result.error)}`);
+        }
+        merged = result.data as Record<string, unknown>;
+      } else if (options.schema?.parse) {
+        merged = options.schema.parse(merged) as Record<string, unknown>;
+      }
+
+      data = merged;
+      loaded = true;
+    })().catch((error) => {
+      loadPromise = undefined;
+      throw error;
+    });
+
+    return loadPromise;
   }
 
   return {

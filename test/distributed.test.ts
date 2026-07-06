@@ -17,7 +17,7 @@ import { createWorkerHost } from "../src/worker";
 
 describe("distributed workflow", () => {
   it("requires a queue adapter when distributed processes are registered", () => {
-    const process = distributedProcess({
+    const process = distributedProcess<void, unknown, Record<string, never>>({
       name: "users.registerDistributed",
       auth: () => ok(),
       validate: () => ok(),
@@ -101,7 +101,7 @@ describe("distributed workflow", () => {
 
   it("does not publish when auth fails", async () => {
     const queue = createMemoryQueue();
-    const process = distributedProcess({
+    const process = distributedProcess<void, void, Record<string, never>>({
       name: "secure.distributed",
       auth() {
         return fail("No access.");
@@ -131,7 +131,7 @@ describe("distributed workflow", () => {
 
   it("does not publish when validation fails", async () => {
     const queue = createMemoryQueue();
-    const process = distributedProcess({
+    const process = distributedProcess<void, void, { email: string }>({
       name: "invalid.distributed",
       auth: () => ok(),
       validate() {
@@ -141,7 +141,7 @@ describe("distributed workflow", () => {
         return ok();
       },
       map() {
-        return {};
+        return { email: "ada@example.com" };
       },
       work() {
         return ok();
@@ -161,7 +161,7 @@ describe("distributed workflow", () => {
 
   it("does not publish when handle returns a fault", async () => {
     const queue = createMemoryQueue();
-    const process = distributedProcess({
+    const process = distributedProcess<void, unknown, Record<string, never>>({
       name: "faulted.distributed",
       auth: () => ok(),
       validate: () => ok(),
@@ -190,7 +190,7 @@ describe("distributed workflow", () => {
   it("returns a system fault when map throws", async () => {
     const queue = createMemoryQueue();
     const error = new Error("Cannot map payload.");
-    const process = distributedProcess({
+    const process = distributedProcess<void, void, Record<string, never>>({
       name: "map.explodes",
       auth: () => ok(),
       validate: () => ok(),
@@ -333,7 +333,7 @@ describe("distributed workflow", () => {
       expect(ctx.metadata.executionStack).toEqual(["users.register", "email.sendWelcome"]);
       return value({ sentTo: payload.email });
     });
-    const process = distributedProcess({
+    const process = distributedProcess<void, void, { email: string }>({
       name: "email.sendWelcome",
       auth: () => ok(),
       validate: () => ok(),
@@ -341,7 +341,7 @@ describe("distributed workflow", () => {
         return ok();
       },
       map() {
-        return {};
+        return { email: "ada@example.com" };
       },
       work
     });
@@ -371,6 +371,90 @@ describe("distributed workflow", () => {
         correlationId: "corr_123"
       }
     });
+  });
+
+  it("returns a system fault for malformed worker messages", async () => {
+    const queue = createMemoryQueue();
+    const work = vi.fn(() => ok());
+    const process = distributedProcess({
+      name: "email.sendWelcome",
+      auth: () => ok(),
+      validate: () => ok(),
+      handle() {
+        return ok();
+      },
+      map() {
+        return {};
+      },
+      work
+    });
+    const app = createNextSignalApp({
+      processes: [process],
+      services: {},
+      adapters: { queue }
+    });
+
+    const result = await app.runWorkerMessage({
+      process: "email.sendWelcome",
+      payload: { email: "ada@example.com" }
+    } as any);
+
+    expect(result).toMatchObject({
+      ok: false,
+      errors: [{ message: 'Worker message for "email.sendWelcome" is missing metadata.' }],
+      meta: { kind: "system" }
+    });
+    expect(work).not.toHaveBeenCalled();
+  });
+
+  it("worker host rejects messages delivered to the wrong process subscription", async () => {
+    const queue = createMemoryQueue();
+    const firstWork = vi.fn(() => ok());
+    const secondWork = vi.fn(() => ok());
+    const first = distributedProcess({
+      name: "email.sendWelcome",
+      auth: () => ok(),
+      validate: () => ok(),
+      handle() {
+        return ok();
+      },
+      map() {
+        return {};
+      },
+      work: firstWork
+    });
+    const second = distributedProcess({
+      name: "email.sendReceipt",
+      auth: () => ok(),
+      validate: () => ok(),
+      handle() {
+        return ok();
+      },
+      map() {
+        return {};
+      },
+      work: secondWork
+    });
+    const app = createNextSignalApp({
+      processes: [first, second],
+      services: {},
+      adapters: { queue }
+    });
+
+    await createWorkerHost(app).start();
+
+    await expect(
+      queue.subscriptions[0]!.handler({
+        process: "email.sendReceipt",
+        payload: { email: "ada@example.com" },
+        metadata: {
+          correlationId: "corr_123",
+          createdAt: "2026-04-30T00:00:00.000Z"
+        }
+      })
+    ).rejects.toThrow('Queue subscription for "email.sendWelcome" received a message for "email.sendReceipt".');
+    expect(firstWork).not.toHaveBeenCalled();
+    expect(secondWork).not.toHaveBeenCalled();
   });
 
   it("validates transient payloads before worker execution", async () => {

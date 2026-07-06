@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const templateRoot = resolve(root, "templates/basic-next-app");
+const packageVersion = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).version;
 
 const args = process.argv.slice(2);
 const command = args[0] === "create" ? args.shift() : "create";
@@ -25,7 +26,7 @@ if (!targetArg) {
 }
 
 const targetDirectory = resolve(process.cwd(), targetArg);
-const projectName = sanitizePackageName(targetArg);
+const projectName = sanitizePackageName(targetDirectory);
 
 if (!existsSync(templateRoot)) {
   fail(`Template not found: ${templateRoot}`);
@@ -37,7 +38,8 @@ if (existsSync(targetDirectory) && readdirSync(targetDirectory).length > 0 && !f
 
 mkdirSync(targetDirectory, { recursive: true });
 copyTemplate(templateRoot, targetDirectory, {
-  "__NEXTSIGNAL_APP_NAME__": projectName
+  "__NEXTSIGNAL_APP_NAME__": projectName,
+  "__NEXTSIGNAL_PACKAGE_VERSION__": packageVersion
 });
 
 console.log(`Created NextSignal app at ${targetDirectory}`);
@@ -85,7 +87,7 @@ function sanitizePackageName(value) {
     .at(-1)
     .toLowerCase()
     .replace(/[^a-z0-9._-]+/g, "-")
-    .replace(/^-+|-+$/g, "") || "nextsignal-app";
+    .replace(/^[._-]+|[._-]+$/g, "") || "nextsignal-app";
 }
 
 function fail(message) {

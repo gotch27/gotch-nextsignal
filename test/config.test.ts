@@ -94,6 +94,27 @@ describe("configuration", () => {
     expect(config.require("email.sender")).toBe("env@nextsignal.local");
   });
 
+  it("loads providers once under concurrent first use", async () => {
+    let loadCount = 0;
+    const config = createConfig({
+      providers: [
+        {
+          name: "delayed",
+          async load() {
+            loadCount += 1;
+            await new Promise((resolve) => setTimeout(resolve, 10));
+            return { app: { name: "nextsignal" } };
+          }
+        }
+      ]
+    });
+
+    await Promise.all([config.load(), config.load(), config.load()]);
+
+    expect(loadCount).toBe(1);
+    expect(config.require("app.name")).toBe("nextsignal");
+  });
+
   it("throws for missing required values", async () => {
     const config = createConfig();
     await config.load();
@@ -121,4 +142,3 @@ function setEnv(key: string, value: string) {
   }
   process.env[key] = value;
 }
-

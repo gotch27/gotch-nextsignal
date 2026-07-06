@@ -11,7 +11,7 @@
     "worker": "tsx worker/index.ts"
   },
   "dependencies": {
-    "@gotch/nextsignal": "alpha",
+    "@gotch/nextsignal": "__NEXTSIGNAL_PACKAGE_VERSION__",
     "@next/env": "^16.2.4",
     "next": "^16.2.4",
     "react": "^19.2.0",

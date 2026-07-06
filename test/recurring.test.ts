@@ -89,6 +89,30 @@ describe("recurring workflow", () => {
     expect(result.meta.correlationId).toEqual(expect.any(String));
   });
 
+  it("blocks direct dispatch of recurring processes", async () => {
+    const scheduler = createMemoryScheduler();
+    const handle = vi.fn(() => ok());
+    const process = recurringProcess({
+      name: "maintenance.directDispatch",
+      schedule: interval({ everyMs: 60_000 }),
+      handle
+    });
+    const app = createNextSignalApp({
+      processes: [process],
+      services: {},
+      adapters: { scheduler }
+    });
+
+    const result = await app.dispatch("maintenance.directDispatch");
+
+    expect(result).toMatchObject({
+      ok: false,
+      errors: [{ message: "Recurring process cannot be dispatched directly: maintenance.directDispatch. Use runScheduledProcess instead." }],
+      meta: { kind: "system" }
+    });
+    expect(handle).not.toHaveBeenCalled();
+  });
+
   it("skips recurring handle when shouldRun returns false", async () => {
     const scheduler = createMemoryScheduler();
     const handle = vi.fn(() => ok());

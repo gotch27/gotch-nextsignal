@@ -34,7 +34,7 @@ export function createWorkerHost(app: NextSignalApp) {
 
         await app.adapters.queue.subscribe({
           topic: process.name,
-          handler: (message) => runWork(app, message)
+          handler: (message) => runWork(app, process.name, message)
         });
       }
 
@@ -79,8 +79,15 @@ export function createSchedulerHost(app: NextSignalApp) {
 
 async function runWork(
   app: NextSignalApp,
+  expectedProcessName: string,
   message: QueueMessage
 ) {
+  if (message.process !== expectedProcessName) {
+    throw new Error(
+      `Queue subscription for "${expectedProcessName}" received a message for "${message.process}".`
+    );
+  }
+
   const result = await app.runWorkerMessage(message);
 
   if (result.meta.kind === "system") {
